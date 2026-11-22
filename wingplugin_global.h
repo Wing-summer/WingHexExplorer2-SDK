@@ -30,10 +30,12 @@
 #endif
 
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QMetaMethod>
 #include <QString>
+#include <QUrl>
 #include <QVersionNumber>
 #include <QWidget>
 
@@ -104,18 +106,8 @@ Q_REQUIRED_RESULT inline QUrl fileUrl(const QString &filename) {
     return QUrl::fromLocalFile(QFileInfo(filename).absoluteFilePath());
 }
 
-Q_REQUIRED_RESULT inline QUrl deviceUrl(const QString &ext,
-                                        const QString &file) {
-    if (ext.isEmpty() || file.isEmpty()) {
-        return {};
-    }
-    QUrl url;
-    url.setScheme(QStringLiteral("wdrv"));
-    url.setHost(ext);
-    // The first slash belongs to the URL, all remaining slashes to the device.
-    url.setPath(QLatin1Char('/') + file);
-    return url;
-}
+Q_REQUIRED_RESULT WINGPLUGIN_EXPORT QUrl deviceUrl(const QString &ext,
+                                                   const QString &file);
 
 Q_REQUIRED_RESULT inline QUrl workspaceUrl(const QString &filename) {
     auto url = fileUrl(filename);
@@ -371,6 +363,10 @@ enum class StandardIcon {
     LastDifference = 133,
     SyncScroll = 134,
     CompareStop = 135,
+    SaveAll = 136,
+    CloseFolder = 137,
+    CompileScript = 138,
+    ScriptProjectFolder = 139,
 
 };
 Q_ENUM_NS(StandardIcon)

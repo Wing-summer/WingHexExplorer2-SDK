@@ -60,8 +60,7 @@ add_library(
     binding/actions.h
     binding/value.h)
 
-target_link_libraries(WingPlugin PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
-target_link_libraries(WingPlugin PRIVATE Qt6::Core)
+target_link_libraries(WingPlugin PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt6::Core)
 
 target_compile_options(
     WingPlugin

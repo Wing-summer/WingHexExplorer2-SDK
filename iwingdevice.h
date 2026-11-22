@@ -24,6 +24,7 @@
 #include "iwingpluginbase.h"
 
 #include <QIODevice>
+#include <QUrl>
 
 namespace WingHex {
 
@@ -46,6 +47,8 @@ class WINGPLUGIN_EXPORT IWingDevice : public IWingPluginBase {
     Q_OBJECT
 public:
     explicit IWingDevice(QObject *parent = nullptr);
+
+    Q_REQUIRED_RESULT static bool isDeviceUrl(const QUrl &url);
 
 public:
     virtual QString supportedFileExtDisplayName() const = 0;

@@ -20,7 +20,27 @@
 
 #include "iwingdevice.h"
 
+namespace {
+constexpr auto DeviceUrlScheme = QLatin1StringView("wdrv");
+} // namespace
+
 using namespace WingHex;
+
+QUrl WingHex::deviceUrl(const QString &ext, const QString &file) {
+    if (ext.isEmpty() || file.isEmpty()) {
+        return {};
+    }
+    QUrl url;
+    url.setScheme(QString(DeviceUrlScheme));
+    url.setHost(ext);
+    // The first slash belongs to the URL, all remaining slashes to the device.
+    url.setPath(QLatin1Char('/') + file);
+    return url;
+}
+
+bool IWingDevice::isDeviceUrl(const QUrl &url) {
+    return url.scheme().compare(DeviceUrlScheme, Qt::CaseInsensitive) == 0;
+}
 
 IWingDevice::IWingDevice(QObject *parent)
     : IWingPluginBase(), _core(new WingPluginCallsCore(this)) {
