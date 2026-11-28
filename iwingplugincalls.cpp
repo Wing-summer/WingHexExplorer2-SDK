@@ -962,15 +962,10 @@ bool IWingPluginCallsOp::invokeServiceImpl(
     SETUP_CALL_CONTEXT(&IWingPluginCallsOp::invokeServiceImpl);
     bool ret = false;
     auto r = qReturnArg(ret);
-    static_assert(std::is_same_v<decltype(r),
-#if QT_VERSION < QT_VERSION_CHECK(6, 7, 0)
-                                 QMetaMethodReturnArgument
-#else
-                                 QTemplatedMetaMethodReturnArgument<bool>
-#endif
-                                 >,
-                  "The return type of 'qReturnArg' is invalid, this may make "
-                  "'invokeService' fail when you want to invoke a service");
+    static_assert(
+        std::is_same_v<decltype(r), QTemplatedMetaMethodReturnArgument<bool>>,
+        "The return type of 'qReturnArg' is invalid, this may make "
+        "'invokeService' fail when you want to invoke a service");
     m.invoke(callReceiver(), Qt::DirectConnection, r, getSender(), puid, infos);
     return ret;
 }

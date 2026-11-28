@@ -57,45 +57,8 @@ public:
     bool existsServiceHost(const QString &puid) const;
 
 public:
-#if QT_VERSION < QT_VERSION_CHECK(6, 7, 0)
-    template <typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
-    invokeService(const QString &puid, const char *method, Qt::ConnectionType c,
-                  QMetaMethodReturnArgument r, Args &&...arguments) const {
-        auto h =
-            QtPrivate::invokeMethodHelper(r, std::forward<Args>(arguments)...);
-        return invokeServiceImpl(
-            puid,
-            std::make_tuple(method, c, h.parameterCount(), h.parameters.data(),
-                            h.typeNames.data(), h.metaTypes.data()));
-    }
-
-    template <typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
-    invokeService(const QString &puid, const char *method, Qt::ConnectionType c,
-                  Args &&...arguments) const {
-        return invokeService(puid, method, c, QMetaMethodReturnArgument{},
-                             std::forward<Args>(arguments)...);
-    }
-
-    template <typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
-    invokeService(const QString &puid, const char *method,
-                  QMetaMethodReturnArgument r, Args &&...arguments) const {
-        return invokeService(puid, method, Qt::DirectConnection, r,
-                             std::forward<Args>(arguments)...);
-    }
-
-    template <typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
-    invokeService(const QString &puid, const char *method,
-                  Args &&...arguments) const {
-        return invokeService(puid, method, Qt::DirectConnection,
-                             std::forward<Args>(arguments)...);
-    }
-#else
     template <typename T, typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
+    inline QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
     invokeService(const QString &puid, const char *method, Qt::ConnectionType c,
                   QTemplatedMetaMethodReturnArgument<T> r,
                   Args &&...arguments) const {
@@ -108,7 +71,7 @@ public:
     }
 
     template <typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
+    inline QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
     invokeService(const QString &puid, const char *method, Qt::ConnectionType c,
                   Args &&...arguments) const {
         return invokeService(puid, method, c,
@@ -117,7 +80,7 @@ public:
     }
 
     template <typename T, typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
+    inline QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
     invokeService(const QString &puid, const char *method,
                   QTemplatedMetaMethodReturnArgument<T> r,
                   Args &&...arguments) const {
@@ -126,13 +89,12 @@ public:
     }
 
     template <typename... Args>
-    QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
+    inline QtPrivate::Invoke::IfNotOldStyleArgs<bool, Args...>
     invokeService(const QString &puid, const char *method,
                   Args &&...arguments) const {
         return invokeService(puid, method, Qt::DirectConnection,
                              std::forward<Args>(arguments)...);
     }
-#endif
 
 public:
     Q_REQUIRED_RESULT QUrl currentDocFile() const;

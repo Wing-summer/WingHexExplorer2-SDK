@@ -78,7 +78,6 @@ struct WINGPLUGIN_EXPORT WingRibbonToolBoxInfo {
     QList<Toolbox> toolboxs;
 };
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
 template <class Func>
 inline constexpr WingHex::FunctionSig getFunctionSig(Func &&, const char *fn) {
     typedef QtPrivate::FunctionPointer<std::decay_t<Func>> FnPointerType;
@@ -105,32 +104,6 @@ inline constexpr WingHex::FunctionSig getFunctionSig(Func &&, const char *fn) {
 
     return sig;
 }
-#else
-template <class Func>
-inline WingHex::FunctionSig getFunctionSig(Func &&, const char *fn) {
-    typedef QtPrivate::FunctionPointer<std::decay_t<Func>> FnPointerType;
-    const int *types =
-        QtPrivate::ConnectionTypes<typename FnPointerType::Arguments>::types();
-
-    Q_ASSERT(fn);
-
-    WingHex::FunctionSig sig;
-    sig.fnName = fn;
-
-    if constexpr (FnPointerType::ArgumentCount > 0) {
-        Q_ASSERT(types);
-        if (types) {
-            sig.types.resize(FnPointerType::ArgumentCount);
-            std::copy(types, types + FnPointerType::ArgumentCount,
-                      sig.types.begin());
-        } else {
-            return {};
-        }
-    }
-
-    return sig;
-}
-#endif
 
 inline QByteArray getFunctionSig(const WingHex::FunctionSig &fn) {
     Q_ASSERT(!fn.fnName.isEmpty());

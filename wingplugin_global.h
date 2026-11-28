@@ -29,6 +29,10 @@
 #define WINGPLUGIN_EXPORT Q_DECL_IMPORT
 #endif
 
+#include <array>
+#include <utility>
+
+#include <QByteArrayView>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
@@ -38,10 +42,6 @@
 #include <QUrl>
 #include <QVersionNumber>
 #include <QWidget>
-
-#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
-#include <QByteArrayView>
-#endif
 
 #ifdef WING_SERVICE
 #undef WING_SERVICE
@@ -119,7 +119,6 @@ Q_REQUIRED_RESULT inline QUrl workspaceUrl(const QString &filename) {
 
 constexpr int FNTYPES_SIZE = 9;
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
 using FNTYPES = std::array<int, FNTYPES_SIZE>;
 
 struct WINGPLUGIN_EXPORT FunctionSig {
@@ -127,9 +126,9 @@ struct WINGPLUGIN_EXPORT FunctionSig {
     FNTYPES types;
     int typesCount;
 
-    constexpr FunctionSig() : fnName(), types(), typesCount(0) {}
+    inline constexpr FunctionSig() : fnName(), types(), typesCount(0) {}
 
-    bool operator==(const FunctionSig &other) const {
+    inline bool operator==(const FunctionSig &other) const {
         return fnName == other.fnName && types == other.types &&
                typesCount == other.typesCount;
     }
@@ -148,20 +147,6 @@ inline size_t qHash(const FunctionSig &c, size_t seed = 0) noexcept {
     seed = qHashMulti(seed, c.typesCount);
     return seed;
 }
-#else
-struct WINGPLUGIN_EXPORT FunctionSig {
-    QByteArray fnName;
-    QVarLengthArray<int, FNTYPES_SIZE> types;
-
-    bool operator==(const FunctionSig &other) const {
-        return fnName == other.fnName && types == other.types;
-    }
-};
-
-inline size_t qHash(const FunctionSig &c, size_t seed) noexcept {
-    return qHashMulti(seed, c.fnName, c.types);
-}
-#endif
 
 using CallTable = QHash<FunctionSig, QMetaMethod>;
 
