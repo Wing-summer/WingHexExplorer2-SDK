@@ -34,6 +34,7 @@
 #include <QString>
 #include <QToolButton>
 
+#include <algorithm>
 #include <tuple>
 #include <type_traits>
 #include <utility>
