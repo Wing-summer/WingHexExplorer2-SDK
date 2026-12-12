@@ -119,6 +119,15 @@ public:
     ScopeBuilder &addConstant(QAnyStringView name, const T &value) {
         return addVariable(name, value);
     }
+    inline ScopeBuilder &finalizeDefinitionFile() {
+        auto *generator = dynamic_cast<IDefinitionGenerator *>(api_);
+        if (!generator) {
+            throw ScriptException(Exception::RegistrationFailed);
+        }
+        generator->finalizeDefinitionFile(scope_);
+        return *this;
+    }
+
     ScopeBuilder &addDefinitionFile(QAnyStringView fileName) {
         api_->registerDefinitionFile(scope_, fileName);
         return *this;

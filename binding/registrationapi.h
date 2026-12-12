@@ -82,6 +82,14 @@ public:
                                         QAnyStringView fileName) = 0;
 };
 
+// Optional registration extension. Keep the original registration and
+// callable vtables intact for plugins built against earlier SDKs.
+class IDefinitionGenerator {
+public:
+    virtual ~IDefinitionGenerator() = default;
+    virtual void finalizeDefinitionFile(ScopeId scope) = 0;
+};
+
 class IScriptEngine {
 public:
     virtual ~IScriptEngine() = default;

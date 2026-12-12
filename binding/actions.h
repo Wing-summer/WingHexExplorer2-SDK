@@ -24,6 +24,7 @@
 #include "registrationapi.h"
 
 #include <functional>
+#include <string>
 #include <tuple>
 
 namespace WingScriptBind::detail {
@@ -55,8 +56,79 @@ template <class Return, class Owner, class... Args>
 struct FunctionTraits<Return (Owner::*)(Args...) const noexcept>
     : FunctionTraits<Return (Owner::*)(Args...)> {};
 
+using ObjectTypeName = std::function<QString(const TypeInfo &)>;
+
+struct CallableSignature {
+    QStringList arguments;
+    QString result;
+};
+
+class DescribedCallable : public ICallable {
+public:
+    virtual CallableSignature
+    signature(const ObjectTypeName &objectName) const = 0;
+};
+
+template <class T>
+inline QString definitionType(const ObjectTypeName &objectName, bool input) {
+    using Plain = std::decay_t<T>;
+    if constexpr (std::is_void_v<Plain>) {
+        return QStringLiteral("()");
+    } else if constexpr (std::is_same_v<Plain, bool>) {
+        return QStringLiteral("boolean");
+    } else if constexpr (std::is_enum_v<Plain>) {
+        return definitionType<std::underlying_type_t<Plain>>(objectName, input);
+    } else if constexpr (std::is_arithmetic_v<Plain>) {
+        if (input) {
+            return QStringLiteral("number | Int64 | UInt64");
+        }
+        if constexpr (std::is_integral_v<Plain> && sizeof(Plain) >= 8) {
+            return std::is_signed_v<Plain> ? QStringLiteral("number | Int64")
+                                           : QStringLiteral("number | UInt64");
+        }
+        return QStringLiteral("number");
+    } else if constexpr (std::is_same_v<Plain, QString>) {
+        return input ? QStringLiteral("Text") : QStringLiteral("ustring");
+    } else if constexpr (std::is_same_v<Plain, std::string>) {
+        return input ? QStringLiteral("Text") : QStringLiteral("string");
+    } else if constexpr (std::is_same_v<Plain, QByteArray>) {
+        return input ? QStringLiteral("string | bytearray")
+                     : QStringLiteral("string");
+    } else if constexpr (SequenceTraits<Plain>::enabled) {
+        return QStringLiteral("{%1}").arg(
+            definitionType<typename SequenceTraits<Plain>::Element>(objectName,
+                                                                    input));
+    } else if constexpr (MapTraits<Plain>::enabled) {
+        using Map = MapTraits<Plain>;
+        // The host stores QString table keys as native UTF-8 strings.
+        const auto key =
+            std::is_same_v<typename Map::Key, QString>
+                ? QStringLiteral("string")
+                : definitionType<typename Map::Key>(objectName, input);
+        return QStringLiteral("{[%1]: %2}")
+            .arg(key, definitionType<typename Map::Mapped>(objectName, input));
+    } else {
+        return objectName(typeInfo<Plain>());
+    }
+}
+
+template <class Result, class Arguments = std::tuple<>>
+class TypedCallable;
+
+template <class Result, class... Args>
+class TypedCallable<Result, std::tuple<Args...>> : public DescribedCallable {
+public:
+    inline CallableSignature
+    signature(const ObjectTypeName &objectName) const override {
+        return {{definitionType<Args>(objectName, true)...},
+                definitionType<Result>(objectName, false)};
+    }
+};
+
 template <class Function>
-class CallableAdapter final : public ICallable {
+class CallableAdapter final
+    : public TypedCallable<typename FunctionTraits<Function>::Result,
+                           typename FunctionTraits<Function>::Arguments> {
     using Traits = FunctionTraits<Function>;
     using Arguments = typename Traits::Arguments;
     using Result = typename Traits::Result;
@@ -139,7 +211,7 @@ struct Constructor<T, Return (*)(Args...)> {
 };
 
 template <class T, class Field>
-class FieldGetter final : public ICallable {
+class FieldGetter final : public TypedCallable<Field> {
 public:
     explicit FieldGetter(Field T::*field) : field_(field) {}
     bool accepts(const QList<Value> &arguments) const override {
@@ -158,7 +230,7 @@ private:
 };
 
 template <class T, class Field>
-class FieldSetter final : public ICallable {
+class FieldSetter final : public TypedCallable<void, std::tuple<Field>> {
 public:
     explicit FieldSetter(Field T::*field) : field_(field) {}
     bool accepts(const QList<Value> &arguments) const override {
