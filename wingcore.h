@@ -130,7 +130,7 @@ inline QByteArray getFunctionSig(const WingHex::FunctionSig &fn) {
 #define SETUP_CALL_CONTEXT(FN)                                                 \
     QMetaMethod m;                                                             \
     do {                                                                       \
-        static auto CALL = getFunctionSig(FN, __func__);                       \
+        static const auto CALL = getFunctionSig(FN, __func__);                 \
         if (CALL.fnName.isEmpty()) {                                           \
             qWarning("[InvokeCall] The parameters of '%s' contains "           \
                      "unregistered type. Please use Q_DECLARE_METATYPE and "   \
@@ -138,9 +138,10 @@ inline QByteArray getFunctionSig(const WingHex::FunctionSig &fn) {
                      "system.",                                                \
                      __func__);                                                \
         } else {                                                               \
-            auto fnMap = callTable();                                          \
-            if (fnMap.contains(CALL)) {                                        \
-                m = fnMap.value(CALL);                                         \
+            const auto fnMap = callTable();                                    \
+            const auto it = fnMap.constFind(CALL);                             \
+            if (it != fnMap.cend()) {                                          \
+                m = it.value();                                                \
                 Q_ASSERT(m.isValid());                                         \
             } else {                                                           \
                 auto sig = getFunctionSig(CALL);                               \
