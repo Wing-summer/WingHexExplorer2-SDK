@@ -30,10 +30,6 @@ IWingPluginBase::IWingPluginBase() : IWingPluginCoreBase() {}
 
 QIcon IWingPluginBase::pluginIcon() const { return {}; }
 
-QList<WingDockWidgetInfo> IWingPluginBase::registeredDockWidgets() const {
-    return {};
-}
-
 QString WingHex::PLUGINDIR() {
     return QCoreApplication::applicationDirPath() + QStringLiteral("/plugin");
 }
@@ -42,16 +38,12 @@ IWingPluginCoreBase::IWingPluginCoreBase() : IWingPluginBaseCalls() {}
 
 QString IWingPluginCoreBase::retranslate(const QString &str) { return str; }
 
-void IWingPluginCoreBase::onRegisterScriptObj(
+void IWingPluginCoreBase::onRegisterScriptService(
     WingScriptBind::ScopeBuilder scope) {
     Q_UNUSED(scope);
 }
 
 IWingHexEditorInterface::IWingHexEditorInterface() {}
-
-QMenu *IWingHexEditorInterface::registeredHexContextMenu() const {
-    return nullptr;
-}
 
 void IWingHexEditorInterface::prepareCallEditorContext(
     HexEditorContext *context) {

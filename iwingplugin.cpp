@@ -37,20 +37,7 @@ QVariant IWingPlugin::getScriptCallError(int errCode, const QString &msg) {
     return QVariant::fromValue(err);
 }
 
-IWingPlugin::RegisteredEvents IWingPlugin::registeredEvents() const {
-    return RegisteredEvent::None;
-}
-
-QList<WingRibbonToolBoxInfo> IWingPlugin::registeredRibbonTools() const {
-    return {};
-}
-
-QList<SettingPage *> IWingPlugin::registeredSettingPages() const { return {}; }
-
-QList<QSharedPointer<WingEditorViewWidget::Creator>>
-IWingPlugin::registeredEditorViewWidgets() const {
-    return {};
-}
+void IWingPlugin::onRegisterHostService(HostServiceRegistrar &) {}
 
 void IWingPlugin::eventSelectionChanged(const QByteArrayList &selections,
                                         bool isPreview) {

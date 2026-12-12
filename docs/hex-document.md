@@ -68,8 +68,8 @@ Native C++ has no script-completion event: local objects release through RAII, w
 
 ## 插件底层入口与迁移 / Low-level plugin entry and migration
 
-SDK 版本为 22，原生插件需要重新编译。`WingHexDocument` 不公开 `openFile(QUrl)`；插件本身保留通用入口和 URL 构造函数：
-SDK version 22 requires rebuilding native plugins. `WingHexDocument` does not expose `openFile(QUrl)`; the plugin itself retains the generic entry and URL helpers:
+SDK 版本为 23，原生插件需要重新编译。`WingHexDocument` 不公开 `openFile(QUrl)`；插件本身保留通用入口和 URL 构造函数：
+SDK version 23 requires rebuilding native plugins. `WingHexDocument` does not expose `openFile(QUrl)`; the plugin itself retains the generic entry and URL helpers:
 
 ```cpp
 auto local = WingHex::fileUrl(filePath);                  // file:

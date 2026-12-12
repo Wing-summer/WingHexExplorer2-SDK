@@ -46,15 +46,12 @@ public:
     virtual QString retranslate(const QString &str);
 
 public:
-    virtual void onRegisterScriptObj(WingScriptBind::ScopeBuilder scope);
+    virtual void onRegisterScriptService(WingScriptBind::ScopeBuilder scope);
 };
 
 class WINGPLUGIN_EXPORT IWingHexEditorInterface {
 public:
     IWingHexEditorInterface();
-
-public:
-    virtual QMenu *registeredHexContextMenu() const;
 
 public:
     virtual void prepareCallEditorContext(HexEditorContext *context);
@@ -72,9 +69,6 @@ public:
     virtual const QString pluginName() const = 0;
     virtual QIcon pluginIcon() const;
     virtual const QString pluginComment() const = 0;
-
-public:
-    virtual QList<WingDockWidgetInfo> registeredDockWidgets() const;
 };
 
 } // namespace WingHex

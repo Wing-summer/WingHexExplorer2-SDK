@@ -51,7 +51,7 @@
 
 namespace WingHex {
 
-Q_DECL_UNUSED constexpr auto SDKVERSION = 22;
+Q_DECL_UNUSED constexpr auto SDKVERSION = 23;
 
 struct WINGPLUGIN_EXPORT WingDockWidgetInfo {
     QString widgetName;

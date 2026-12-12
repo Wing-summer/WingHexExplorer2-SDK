@@ -21,6 +21,9 @@
 #ifndef IWINGPLUGIN_H
 #define IWINGPLUGIN_H
 
+#include <QMenu>
+#include <QSharedPointer>
+
 #include "WingPlugin/iwingplugincalls.h"
 #include "iwingpluginbase.h"
 #include "wingeditorviewwidget.h"
@@ -76,9 +79,6 @@ public:
 public:
     virtual ~IWingPlugin() = default;
 
-    virtual RegisteredEvents registeredEvents() const;
-
-public:
     template <typename... Event>
     inline static RegisteredEvents packupEvent(Event... evs) {
         static_assert((std::is_same_v<Event, RegisteredEvent> && ...),
@@ -88,11 +88,24 @@ public:
     }
 
 public:
-    virtual QList<WingRibbonToolBoxInfo> registeredRibbonTools() const;
-    virtual QList<SettingPage *> registeredSettingPages() const;
+    class HostServiceRegistrar {
+    public:
+        virtual bool uiAvailable() const = 0;
+        virtual void subscribe(RegisteredEvents events) = 0;
+        virtual void addRibbonToolBox(const WingRibbonToolBoxInfo &toolBox) = 0;
+        virtual void addDockWidget(const WingDockWidgetInfo &dock) = 0;
+        virtual void setHexContextMenu(QMenu *menu) = 0;
+        virtual void addSettingPage(SettingPage *page) = 0;
+        virtual void addEditorViewWidget(
+            const QSharedPointer<WingEditorViewWidget::Creator> &creator) = 0;
 
-    virtual QList<QSharedPointer<WingEditorViewWidget::Creator>>
-    registeredEditorViewWidgets() const;
+    protected:
+        inline HostServiceRegistrar() = default;
+        inline ~HostServiceRegistrar() = default;
+        Q_DISABLE_COPY_MOVE(HostServiceRegistrar)
+    };
+
+    virtual void onRegisterHostService(HostServiceRegistrar &services);
 
 public:
     virtual void eventSelectionChanged(const QByteArrayList &selections,

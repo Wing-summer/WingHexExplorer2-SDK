@@ -1,15 +1,32 @@
 # Luau 定义文件 / Luau definition files
 
-在 `onRegisterScriptObj` 中使用同一个 `ScopeBuilder` 注册运行时接口和定义文件，无需改变回调签名：
+SDK 23 将普通插件的宿主注册集中到 `onRegisterHostService`。宿主在 `init` 成功后调用一次，回调结束后再安装各项贡献。每次 `subscribe` 合并事件位，添加方法保留调用顺序。注册器仅在回调期间有效。无主窗口时仍可订阅事件。
 
-Register runtime objects and definition files through the same `ScopeBuilder` in `onRegisterScriptObj`; the callback signature is unchanged:
+In SDK 23 the host calls `onRegisterHostService` once after an ordinary plugin initializes. It installs the contributions after the callback returns. Each `subscribe` call adds event flags, and each add method preserves insertion order. The registrar is valid only during this call. Event subscriptions also work without a main window.
+
+```cpp
+void MyPlugin::onRegisterHostService(HostServiceRegistrar &services) {
+    services.subscribe(RegisteredEvent::AppReady);
+    if (services.uiAvailable()) {
+        services.addRibbonToolBox(createTools());
+        services.addDockWidget(createDock());
+        services.setHexContextMenu(createMenu());
+        services.addSettingPage(createPage());
+        services.addEditorViewWidget(createViewFactory());
+    }
+}
+```
+
+普通插件和设备插件将 `onRegisterScriptObj` 更名为 `onRegisterScriptService`，继续使用同一个 `ScopeBuilder` 注册运行时接口和定义文件。
+
+For ordinary and device plugins, rename `onRegisterScriptObj` to `onRegisterScriptService`. Use the same `ScopeBuilder` to register runtime objects and definitions.
 
 定义文件必须在注册阶段提交；注册结束后追加文件会抛出 `RegistrationFailed`。
 
 Submit definition files during registration; adding files after registration finishes raises `RegistrationFailed`.
 
 ```cpp
-void MyPlugin::onRegisterScriptObj(WingScriptBind::ScopeBuilder scope) {
+void MyPlugin::onRegisterScriptService(WingScriptBind::ScopeBuilder scope) {
     scope.addFunction("twice", [](double value) { return value * 2; });
     scope.finalizeDefinitionFile();
 }
