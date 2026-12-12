@@ -4,15 +4,27 @@ SDK 23 将普通插件的宿主注册集中到 `onRegisterHostService`。宿主�
 
 In SDK 23 the host calls `onRegisterHostService` once after an ordinary plugin initializes. It installs the contributions after the callback returns. Each `subscribe` call adds event flags, and each add method preserves insertion order. The registrar is valid only during this call. Event subscriptions also work without a main window.
 
+注册方法以 `Q_REQUIRED_RESULT bool` 返回结果。宿主在登记前清理名称和 ID 的首尾空白。返回 `false` 表示本次请求未登记，调用方负责处理被拒绝的对象。跨插件的 ID 冲突在安装界面时检查。
+
+Registration methods return `Q_REQUIRED_RESULT bool`. The host trims names and IDs when registering contributions. A rejected request returns `false` and leaves ownership with the caller. The host checks for ID conflicts across plugins when installing the UI.
+
 ```cpp
 void MyPlugin::onRegisterHostService(HostServiceRegistrar &services) {
-    services.subscribe(RegisteredEvent::AppReady);
-    if (services.uiAvailable()) {
-        services.addRibbonToolBox(createTools());
-        services.addDockWidget(createDock());
-        services.setHexContextMenu(createMenu());
-        services.addSettingPage(createPage());
-        services.addEditorViewWidget(createViewFactory());
+    if (!services.subscribe(RegisteredEvent::AppReady)) {
+        throw WingScriptBind::ScriptException(
+            WingScriptBind::Exception::RegistrationFailed);
+    }
+    if (!services.uiAvailable()) {
+        return;
+    }
+    if (!services.addRibbonToolBox(createTools()) ||
+        !services.addDockWidget(createDock()) ||
+        !services.setHexContextMenu(createMenu()) ||
+        !services.addSettingPage(createPage()) ||
+        !services.addEditorViewWidget(createViewFactory()) ||
+        !services.addNumberTableItem(QStringLiteral("time_t"), formatTime)) {
+        throw WingScriptBind::ScriptException(
+            WingScriptBind::Exception::RegistrationFailed);
     }
 }
 ```

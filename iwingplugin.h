@@ -21,8 +21,12 @@
 #ifndef IWINGPLUGIN_H
 #define IWINGPLUGIN_H
 
+#include <functional>
+
+#include <QByteArray>
 #include <QMenu>
 #include <QSharedPointer>
+#include <QString>
 
 #include "WingPlugin/iwingplugincalls.h"
 #include "iwingpluginbase.h"
@@ -90,14 +94,23 @@ public:
 public:
     class HostServiceRegistrar {
     public:
+        using NumberTableFormatter =
+            std::function<QString(const QByteArray &bytes, bool littleEndian)>;
+
+    public:
         virtual bool uiAvailable() const = 0;
-        virtual void subscribe(RegisteredEvents events) = 0;
-        virtual void addRibbonToolBox(const WingRibbonToolBoxInfo &toolBox) = 0;
-        virtual void addDockWidget(const WingDockWidgetInfo &dock) = 0;
-        virtual void setHexContextMenu(QMenu *menu) = 0;
-        virtual void addSettingPage(SettingPage *page) = 0;
-        virtual void addEditorViewWidget(
+        Q_REQUIRED_RESULT virtual bool subscribe(RegisteredEvents events) = 0;
+        Q_REQUIRED_RESULT virtual bool
+        addRibbonToolBox(const WingRibbonToolBoxInfo &toolBox) = 0;
+        Q_REQUIRED_RESULT virtual bool
+        addDockWidget(const WingDockWidgetInfo &dock) = 0;
+        Q_REQUIRED_RESULT virtual bool setHexContextMenu(QMenu *menu) = 0;
+        Q_REQUIRED_RESULT virtual bool addSettingPage(SettingPage *page) = 0;
+        Q_REQUIRED_RESULT virtual bool addEditorViewWidget(
             const QSharedPointer<WingEditorViewWidget::Creator> &creator) = 0;
+        Q_REQUIRED_RESULT virtual bool
+        addNumberTableItem(const QString &displayName,
+                           const NumberTableFormatter &formatter) = 0;
 
     protected:
         inline HostServiceRegistrar() = default;
