@@ -23,6 +23,8 @@
 
 #include "exception.h"
 
+#include <string>
+
 #include <QHash>
 #include <QList>
 #include <QMap>
@@ -78,7 +80,8 @@ struct Value {
         Bytes,
         Object,
         Sequence,
-        Table
+        Table,
+        Utf8Text
     };
     Kind kind = Kind::Nil;
     bool boolean = false;
@@ -179,6 +182,9 @@ Value toValue(const T &source) {
     } else if constexpr (std::is_same_v<Plain, QByteArray>) {
         result.kind = Value::Kind::Bytes;
         result.bytes = source;
+    } else if constexpr (std::is_same_v<Plain, std::string>) {
+        result.kind = Value::Kind::Bytes;
+        result.bytes = QByteArray(source.data(), qsizetype(source.size()));
     } else if constexpr (SequenceTraits<Plain>::enabled) {
         result.kind = Value::Kind::Sequence;
         result.sequence.reserve(source.size());
@@ -267,11 +273,21 @@ T fromValue(const Value &source) {
             conversionError();
         }
         return static_cast<T>(number);
-    } else if constexpr (std::is_same_v<T, QByteArray>) {
-        if (source.kind != Value::Kind::Bytes) {
+    } else if constexpr (std::is_same_v<T, QByteArray> ||
+                         std::is_same_v<T, std::string>) {
+        const bool adaptedText =
+            source.kind == Value::Kind::Object && !source.bytes.isNull() &&
+            sameType(source.object.type, typeInfo<QString>());
+        constexpr bool acceptsUtf8 = std::is_same_v<T, std::string>;
+        if (source.kind != Value::Kind::Bytes && !adaptedText &&
+            !(acceptsUtf8 && source.kind == Value::Kind::Utf8Text)) {
             conversionError();
         }
-        return source.bytes;
+        if constexpr (std::is_same_v<T, std::string>) {
+            return source.bytes.toStdString();
+        } else {
+            return source.bytes;
+        }
     } else if constexpr (SequenceTraits<T>::enabled) {
         QList<Value> elements;
         if (source.kind == Value::Kind::Sequence) {
@@ -326,7 +342,8 @@ T fromValue(const Value &source) {
         }
         return result;
     } else {
-        if (source.kind != Value::Kind::Object ||
+        if ((source.kind != Value::Kind::Object &&
+             source.kind != Value::Kind::Utf8Text) ||
             !sameType(source.object.type, typeInfo<T>()) ||
             !source.object.pointer) {
             conversionError();
