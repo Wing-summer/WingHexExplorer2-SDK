@@ -352,7 +352,7 @@ enum class StandardIcon {
     CloseFolder = 137,
     CompileScript = 138,
     ScriptProjectFolder = 139,
-
+    TextMode = 140,
 };
 Q_ENUM_NS(StandardIcon)
 
