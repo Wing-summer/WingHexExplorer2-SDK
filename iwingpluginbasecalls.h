@@ -24,15 +24,14 @@
 #include "WingPlugin/wingplugin_global.h"
 #include "WingPlugin/wingplugincalls.h"
 
-#include <QDialog>
 #include <QFileDialog>
 #include <QIcon>
 #include <QLineEdit>
 #include <QList>
-#include <QMainWindow>
 #include <QMessageBox>
 #include <QObject>
 #include <QPixmap>
+#include <QWidget>
 
 namespace WingHex {
 
@@ -57,8 +56,6 @@ public:
     QPixmap appAuthorPixmap() const;
     QPixmap standardPixmap(WingHex::StandardIcon icon) const;
     QByteArray standardIconData(WingHex::StandardIcon icon) const;
-    QDialog *createDialog(QWidget *content) const;
-    QMainWindow *createMainWindow(QWidget *content) const;
 
 public:
     void msgAboutQt(QWidget *parent = nullptr,

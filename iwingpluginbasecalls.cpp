@@ -65,22 +65,6 @@ bool IWingPluginBaseCalls::raiseDockWidget(QWidget *w) {
     return ret;
 }
 
-QDialog *IWingPluginBaseCalls::createDialog(QWidget *content) const {
-    SETUP_CALL_CONTEXT(&IWingPluginBaseCalls::createDialog);
-    QDialog *ret = nullptr;
-    m.invoke(callReceiver(), Qt::DirectConnection, qReturnArg(ret), getSender(),
-             content);
-    return ret;
-}
-
-QMainWindow *IWingPluginBaseCalls::createMainWindow(QWidget *content) const {
-    SETUP_CALL_CONTEXT(&IWingPluginBaseCalls::createMainWindow);
-    QMainWindow *ret = nullptr;
-    m.invoke(callReceiver(), Qt::DirectConnection, qReturnArg(ret), getSender(),
-             content);
-    return ret;
-}
-
 void IWingPluginBaseCalls::msgAboutQt(QWidget *parent,
                                       const QString &title) const {
     SETUP_CALL_CONTEXT(&IWingPluginBaseCalls::msgAboutQt);
